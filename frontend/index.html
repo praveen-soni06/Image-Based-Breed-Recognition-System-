@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Breed Recognition App - Prototype</title>
+  <link rel="stylesheet" href="minor.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="nav-left">
+      <h1>Breed Recognition</h1>
+    </div>
+    <div class="nav-right">
+      <a onclick="showSection('home', event)" class="active">Home</a>
+      <a onclick="showSection('gallery', event)">Breeds</a>
+      <a onclick="showSection('recognition', event)">Recognition</a>
+      <a onclick="showSection('signup', event)">Signup</a>
+      <a onclick="showSection('login', event)">Login</a>
+    </div>
+  </div>
+
+  <!-- Home / Hero -->
+  <div id="home" class="section active hero">
+    <div class="hero-content">
+      <h2>Welcome to Breed Recognition</h2>
+      <p>
+        AI-powered tool to identify <b>cattle and buffalo breeds of India</b>.
+        Designed for <b>Field Level Workers (FLWs)</b>, farmers, and officials to make livestock registration accurate and fast.
+      </p>
+      <button onclick="showSection('recognition', event)">Try Recognition Tool</button>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div id="gallery" class="section">
+    <h2 class="section-title">Popular Breeds of India</h2>
+    <p class="section-subtitle">Explore the diversity of Indian cattle and buffalo breeds — each card contains short notes on traits and origin.</p>
+
+    <div class="gallery-grid">
+      <div class="breed-card">
+        <img src="https://imgs.search.brave.com/67MvTRHIuJK0zqcaQ5hkmP1q9Qs8-1x0BBmLdTmru0Y/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzA0Lzk4LzczLzg0/LzM2MF9GXzQ5ODcz/ODQ0Nl9adU1CSDU0/SUJUanc4SFB4QmFV/b3FOS0JqaWpsdjZL/UC5qcGc" alt="Gir Cow">
+        <h3>Gir</h3>
+        <p>Region: Gujarat · Trait: High milk yield & disease resistance.</p>
+      </div>
+
+      <div class="breed-card">
+        <img src="https://imgs.search.brave.com/nmkqH33KueIZmW6pRqumiNDqsfFFTOcyKSwoWGCTVXI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly81Lmlt/aW1nLmNvbS9kYXRh/NS9YTS9HVi9NWS01/NTAyMjQ4Ny9tdXJy/YWgtYnVsYnVsLWJ1/bGwtcHJpY2UtODBr/LTQtNTAweDUwMC5q/cGc" alt="Murrah Buffalo">
+        <h3>Murrah</h3>
+        <p>Region: Haryana/Punjab · Trait: High-fat milk, very popular buffalo breed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recognition Tool -->
+  <div id="recognition" class="section">
+    <div class="card">
+      <h2>Breed Recognition Tool</h2>
+      <form id="predictForm" enctype="multipart/form-data">
+        <label for="imageInput">Choose an image</label>
+        <input type="file" id="imageInput" name="file" accept="image/*" required>
+        <img id="preview" src="" alt="Image Preview" hidden class="preview">
+
+        <!-- Hidden user info (filled from localStorage on load/login) -->
+        <input type="hidden" name="user_id" id="predict_user_id" value="">
+        <input type="hidden" name="role_at_time" id="predict_role" value="end_user">
+
+        <button type="submit">Predict Breed</button>
+      </form>
+
+      <!-- Prediction result area -->
+      <p id="predictResult" class="result" style="display:block;"></p>
+    </div>
+  </div>
+
+  <!-- Signup Section: User & FLW -->
+  <div id="signup" class="section">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="signupTabUser" onclick="showSignup('user')">User</button>
+        <button class="auth-tab" id="signupTabFlw" onclick="showSignup('flw')">FLW</button>
+        <div style="flex:1"></div>
+        <span class="muted">Already have an account?</span>
+        <button class="small-action" onclick="showSection('login', event)">Sign In</button>
+      </div>
+
+      <!-- User signup form -->
+      <form id="signupFormUser" class="signup-form" enctype="multipart/form-data">
+        <h2>User Registration</h2>
+        <div class="form-field">
+          <label for="user_display_name">Full name</label>
+          <input type="text" id="user_display_name" name="display_name" placeholder="Full name" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="user_email">Email</label>
+            <input type="email" id="user_email" name="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="form-field">
+            <label for="user_phone">Phone</label>
+            <input type="tel" id="user_phone" name="phone" placeholder="+91xxxxxxxxxx" required>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="user_password">Password</label>
+          <input type="password" id="user_password" name="password" placeholder="Password" required>
+        </div>
+
+        <input type="hidden" name="role" value="end_user">
+
+        <div class="inline-cta">
+          <button type="submit" class="primary">Create User Account</button>
+        </div>
+
+        <p id="signupUserMsg" class="msg"></p>
+      </form>
+
+      <!-- FLW signup form -->
+      <form id="signupFormFlw" class="signup-form" style="display:none;" enctype="multipart/form-data">
+        <h2>FLW Registration</h2>
+
+        <div class="form-field">
+          <label for="flw_display_name">Full name</label>
+          <input type="text" id="flw_display_name" name="display_name" placeholder="Full name" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="flw_email">Email (optional)</label>
+            <input type="email" id="flw_email" name="email" placeholder="flw@example.com">
+          </div>
+
+          <div class="form-field">
+            <label for="flw_phone">Phone</label>
+            <input type="tel" id="flw_phone" name="phone" placeholder="+91xxxxxxxxxx" required>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="flw_password">Password</label>
+          <input type="password" id="flw_password" name="password" placeholder="Password" required>
+        </div>
+
+        <div class="form-field">
+          <label for="flw_id">FLW ID (auto-generated)</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="flw_id" name="flw_id" placeholder="Click 'Generate FLW ID' or let signup generate" readonly style="flex:1;">
+            <button type="button" id="generate_flw_id">Generate FLW ID</button>
+          </div>
+          <small class="muted">The FLW ID will be sent to the server and used to login.</small>
+        </div>
+
+        <input type="hidden" name="role" value="flw">
+
+        <div class="inline-cta">
+          <button type="submit" class="primary">Create FLW Account</button>
+        </div>
+
+        <p id="signupFlwMsg" class="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login section -->
+  <div id="login" class="section">
+    <div class="auth-card">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <button class="auth-tab active" id="tabSignIn" onclick="showLoginAuth('signin')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="showSection('signup', event)">Register</button>
+        <div style="flex:1"></div>
+      </div>
+
+      <div class="login-type-tabs" role="tablist" style="margin-bottom:12px;">
+        <button id="loginTypeUser" class="toggle-btn active" onclick="showLoginType('user')">User</button>
+        <button id="loginTypeFlw" class="toggle-btn" onclick="showLoginType('flw')">FLW</button>
+      </div>
+
+      <!-- User login form -->
+      <form id="loginFormUser" style="display:block;">
+        <h2>User Login</h2>
+
+        <div class="form-field">
+          <label for="loginEmailOrPhone">Email or Phone</label>
+          <input type="text" id="loginEmailOrPhone" name="email_or_phone" placeholder="Email or Phone" required>
+        </div>
+
+        <div class="form-field">
+          <label for="loginPasswordUser">Password</label>
+          <input type="password" id="loginPasswordUser" name="password" placeholder="Password" required>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <button type="submit" class="primary">Login</button>
+          <span class="small-link" onclick="showSection('signup'); showSignup('user')">Don't have an account? Register</span>
+        </div>
+
+        <p id="loginMsgUser" class="msg"></p>
+      </form>
+
+      <!-- FLW login form -->
+      <form id="loginFormFlw" style="display:none;">
+        <h2>FLW Login</h2>
+
+        <div class="form-field">
+          <label for="loginFlwId">FLW ID</label>
+          <input type="text" id="loginFlwId" name="flw_id" placeholder="FLW ID" required>
+        </div>
+
+        <div class="form-field">
+          <label for="loginPasswordFlw">Password</label>
+          <input type="password" id="loginPasswordFlw" name="password" placeholder="Password" required>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <button type="submit" class="primary">Login (FLW)</button>
+          <span class="small-link" onclick="showSection('signup'); showSignup('flw')">New FLW? Register</span>
+        </div>
+
+        <p id="loginMsgFlw" class="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 Breed Recognition Prototype | SIH Team Intellifusion
+  </footer>
+
+  <!-- Core helper JS -->
+  <script>
+    function showSection(id, ev) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.nav-right a').forEach(a => a.classList.remove('active'));
+      if (ev && ev.currentTarget) ev.currentTarget.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function showSignup(type) {
+      const u = document.getElementById('signupFormUser');
+      const f = document.getElementById('signupFormFlw');
+      const tu = document.getElementById('signupTabUser');
+      const tf = document.getElementById('signupTabFlw');
+      if (type === 'flw') {
+        if (u) u.style.display = 'none';
+        if (f) f.style.display = 'block';
+        if (tu) tu.classList.remove('active');
+        if (tf) tf.classList.add('active');
+      } else {
+        if (u) u.style.display = 'block';
+        if (f) f.style.display = 'none';
+        if (tu) tu.classList.add('active');
+        if (tf) tf.classList.remove('active');
+      }
+    }
+    function showLoginType(type) {
+      const user = document.getElementById('loginFormUser');
+      const flw = document.getElementById('loginFormFlw');
+      const btnU = document.getElementById('loginTypeUser');
+      const btnF = document.getElementById('loginTypeFlw');
+      if (type === 'flw') {
+        if (user) user.style.display = 'none';
+        if (flw) flw.style.display = 'block';
+        if (btnU) btnU.classList.remove('active');
+        if (btnF) btnF.classList.add('active');
+      } else {
+        if (user) user.style.display = 'block';
+        if (flw) flw.style.display = 'none';
+        if (btnU) btnU.classList.add('active');
+        if (btnF){
+          btnF.classList.remove('active');
+        }
+      }
+    }
+    function showLoginAuth(mode) {
+      document.getElementById('tabSignIn')?.classList.toggle('active', mode === 'signin');
+      document.getElementById('tabRegister')?.classList.toggle('active', mode !== 'signin');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const imageInput = document.getElementById('imageInput');
+      const preview = document.getElementById('preview');
+      if (imageInput) {
+        imageInput.addEventListener('change', () => {
+          const f = imageInput.files[0];
+          if (!f) { if (preview) preview.hidden = true; return; }
+          if (preview) { preview.src = URL.createObjectURL(f); preview.hidden = false; }
+        });
+      }
+      showSignup('user');
+      showLoginType('user');
+    });
+  </script>
+
+  <script src="minor.js"></script>
+</body>
+</html>
