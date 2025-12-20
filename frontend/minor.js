@@ -1,6 +1,4 @@
-// minor.js - frontend interactions for signup/login/predict (auto-FLW-id flow)
-
-// Backend base URL - change if needed
+// Backend base URL
 const API_BASE = 'http://127.0.0.1:8000';
 
 // safe JSON parse
@@ -12,7 +10,7 @@ async function safeJson(response) {
 // UI message helper
 function showMessage(el, text, ok = true) {
   if (!el) return;
-  // stringify objects so we don't render "[object Object]"
+
   if (typeof text === 'object' && text !== null) {
     try { text = JSON.stringify(text, null, 2); } catch (e) { text = String(text); }
   } else {
@@ -53,15 +51,18 @@ if (generateBtn) {
 }
 
 // localStorage helpers
-function saveUserContext(userId, role, flwId = null) {
+function saveUserContext(userId, role, flwId = null, displayName = null) {
   if (userId != null) localStorage.setItem('br_user_id', String(userId));
   if (role) localStorage.setItem('br_role', role);
   if (flwId) localStorage.setItem('br_flw_id', flwId);
+  if (displayName) localStorage.setItem('br_display_name', displayName);
+
   // fill predict inputs
   const pu = document.getElementById('predict_user_id');
   const pr = document.getElementById('predict_role');
   if (pu) pu.value = localStorage.getItem('br_user_id') || '';
   if (pr) pr.value = localStorage.getItem('br_role') || 'end_user';
+
   // fill login flw
   const loginFlw = document.getElementById('loginFlwId') || document.getElementById('loginFlw');
   if (loginFlw && localStorage.getItem('br_flw_id')) loginFlw.value = localStorage.getItem('br_flw_id');
@@ -71,7 +72,8 @@ function restoreUserContext() {
   const uid = localStorage.getItem('br_user_id');
   const role = localStorage.getItem('br_role');
   const flw = localStorage.getItem('br_flw_id');
-  if (uid || role || flw) saveUserContext(uid, role, flw);
+  const name = localStorage.getItem('br_display_name');
+  if (uid || role || flw || name) saveUserContext(uid, role, flw, name);
 }
 restoreUserContext();
 
@@ -96,8 +98,9 @@ signupUserForm?.addEventListener('submit', async (e) => {
       return;
     }
     const userId = data.user_id ?? null;
+    const displayName = data.display_name ?? (document.getElementById('user_display_name')?.value || null);
     showMessage(signupUserMsg, `Signup successful. User ID: ${userId}`, true);
-    saveUserContext(userId, 'end_user', null);
+    saveUserContext(userId, 'end_user', null, displayName);
     signupUserForm.reset();
   } catch (err) {
     showMessage(signupUserMsg, 'Network error', false);
@@ -138,8 +141,9 @@ signupFlwForm?.addEventListener('submit', async (e) => {
     }
     const userId = data.user_id ?? null;
     const generatedFlwId = flwInput.value;
+    const displayName = data.display_name ?? (document.getElementById('flw_display_name')?.value || null);
     showMessage(signupFlwMsg, `FLW created. Your FLW ID: ${generatedFlwId}`, true);
-    saveUserContext(userId, 'flw', generatedFlwId);
+    saveUserContext(userId, 'flw', generatedFlwId, displayName);
 
     // copy to clipboard and inform user
     const copied = await copyToClipboard(generatedFlwId);
@@ -180,8 +184,13 @@ loginUserForm?.addEventListener('submit', async (e) => {
     }
     const userId = data.user_id ?? null;
     const role = data.role ?? 'end_user';
-    saveUserContext(userId, role, null);
-    showMessage(loginMsgUser, `Welcome! (User ID: ${userId})`, true);
+    const displayName = data.display_name ?? null;
+    saveUserContext(userId, role, null, displayName);
+
+    // show friendly message with display name (fallback to userId if name missing)
+    const nameToShow = displayName ?? `User ID: ${userId}`;
+    showMessage(loginMsgUser, `Welcome, ${nameToShow}! (User ID: ${userId})`, true);
+
     // optionally go to recognition
     showSection('recognition');
   } catch (err) {
@@ -215,8 +224,11 @@ loginFlwForm?.addEventListener('submit', async (e) => {
     }
     const userId = data.user_id ?? null;
     const role = data.role ?? 'flw';
-    saveUserContext(userId, role, flwId);
-    showMessage(loginMsgFlw, `Welcome FLW! (User ID: ${userId})`, true);
+    const displayName = data.display_name ?? null;
+    saveUserContext(userId, role, flwId, displayName);
+
+    const nameToShow = displayName ?? `User ID: ${userId}`;
+    showMessage(loginMsgFlw, `Welcome FLW, ${nameToShow}! (User ID: ${userId})`, true);
     showSection('recognition');
   } catch (err) {
     showMessage(loginMsgFlw, 'Network error', false);
@@ -234,7 +246,7 @@ document.getElementById('predictForm')?.addEventListener('submit', async (e) => 
   if (!fd.get('user_id') || String(fd.get('user_id')).trim() === "") fd.delete('user_id');
   if (!fd.get('role_at_time') || String(fd.get('role_at_time')).trim() === "") fd.delete('role_at_time');
 
-  const resultEl = document.getElementById('result');
+  const resultEl = document.getElementById('result') || document.getElementById('predictResult');
   try {
     const res = await fetch(`${API_BASE}/predict/`, { method: 'POST', body: fd });
     const data = await safeJson(res);
